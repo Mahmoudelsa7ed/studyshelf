@@ -1,0 +1,148 @@
+package com.example.studyshelf.agent
+
+import android.content.Context
+import android.util.Log
+import com.example.studyshelf.BuildConfig
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+class GeminiAgentClient(context: Context) {
+
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private val client = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .build()
+
+    private val modelName = "gemini-2.5-flash"
+
+    private val systemPrompt = """
+        You are StudyShelf AI Assistant, an agentic helper inside an Android study organizer app.
+        Reply briefly and helpfully in the same language as the user (Arabic or English).
+        When the user asks to perform an action in the app, append EXACTLY ONE control command at the end separated by "||".
+
+        Supported commands:
+        - Add a subject:         Reply text||ADD_SUBJECT|SubjectName|OptionalDescription
+        - Add a resource:        Reply text||ADD_RESOURCE|SubjectName|Title|URL|Category
+          (Category MUST be one of: Lectures, Labs, Tasks)
+        - List all subjects:     Reply text||LIST_SUBJECTS
+        - Delete a subject:      Reply text||DELETE_SUBJECT|SubjectName
+        - Change chat BG color:  Reply text||SET_BG|#HEXCOLOR
+
+        Rules:
+        1. If the user is just chatting or asking a general question, reply normally WITHOUT "||".
+        2. Never invent extra commands outside the list above.
+        3. Keep the reply before "||" concise and natural.
+    """.trimIndent()
+
+    fun sendMessage(
+        userPrompt: String,
+        onResult: (String) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val apiKey = BuildConfig.GEMINI_API_KEY
+        if (apiKey.isBlank()) {
+            onError("GEMINI_API_KEY is missing in local.properties")
+            return
+        }
+
+        val history = loadHistory()
+        history.put(createMessageObject("user", userPrompt))
+
+        val payload = JSONObject().apply {
+            put("system_instruction", JSONObject().apply {
+                put("parts", JSONArray().put(JSONObject().put("text", systemPrompt)))
+            })
+            put("contents", history)
+        }
+
+        val url = "https://generativelanguage.googleapis.com/v1beta/models/$modelName:generateContent?key=$apiKey"
+        val body = payload.toString().toRequestBody("application/json; charset=utf-8".toMediaType())
+
+        val request = Request.Builder()
+            .url(url)
+            .post(body)
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                Log.e(TAG, "Gemini network error", e)
+                onError("Network error: ${e.message}")
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val raw = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    Log.e(TAG, "Gemini HTTP ${response.code}: $raw")
+                    onError("API Error (${response.code})")
+                    return
+                }
+
+                try {
+                    val json = JSONObject(raw)
+                    val replyText = json
+                        .getJSONArray("candidates")
+                        .getJSONObject(0)
+                        .getJSONObject("content")
+                        .getJSONArray("parts")
+                        .getJSONObject(0)
+                        .getString("text")
+                        .trim()
+
+                    history.put(createMessageObject("model", replyText))
+                    saveHistory(history)
+                    onResult(replyText)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Failed to parse Gemini response: $raw", e)
+                    onError("Parse error: ${e.message}")
+                }
+            }
+        })
+    }
+
+    fun clearHistory() {
+        prefs.edit().remove(KEY_HISTORY).apply()
+    }
+
+    private fun loadHistory(): JSONArray {
+        val saved = prefs.getString(KEY_HISTORY, null) ?: return JSONArray()
+        return try {
+            JSONArray(saved)
+        } catch (_: Exception) {
+            JSONArray()
+        }
+    }
+
+    private fun saveHistory(history: JSONArray) {
+        val trimmed = JSONArray()
+        val start = maxOf(0, history.length() - MAX_HISTORY_MESSAGES)
+        for (i in start until history.length()) {
+            trimmed.put(history.get(i))
+        }
+        prefs.edit().putString(KEY_HISTORY, trimmed.toString()).apply()
+    }
+
+    private fun createMessageObject(role: String, text: String): JSONObject =
+        JSONObject().apply {
+            put("role", role)
+            put("parts", JSONArray().put(JSONObject().put("text", text)))
+        }
+
+    companion object {
+        private const val TAG = "GeminiAgentClient"
+        private const val PREFS_NAME = "studyshelf_agent_prefs"
+        private const val KEY_HISTORY = "chat_history_json"
+        private const val MAX_HISTORY_MESSAGES = 20
+    }
+}
