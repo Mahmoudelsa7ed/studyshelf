@@ -37,6 +37,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".screens.AgentActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".screens.AddResourceActivity"
             android:exported="true">
             <intent-filter>

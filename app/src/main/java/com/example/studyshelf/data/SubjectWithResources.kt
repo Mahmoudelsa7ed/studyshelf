@@ -10,7 +10,7 @@ data class SubjectWithResources(
 
   @Relation(
     parentColumn = "id",
-    entityColumn = "subjectId"
+    entityColumn = "subjectId",
   )
   val resources: List<Resource>
 )
