@@ -29,9 +29,20 @@ open class StudyRepository(
     open suspend fun addResource(resource: Resource) =
         resourceDao.insertResource(resource)
 
+    open suspend fun updateResource(resource: Resource) =
+        resourceDao.updateResource(resource)
 
     open suspend fun getResourcesByCategory(subjectId: Int, category: String): List<Resource> =
         resourceDao.getResourcesByCategory(subjectId, category)
+
+    open suspend fun getResourcesBySubject(subjectId: Int): List<Resource> =
+        resourceDao.getResourcesBySubject(subjectId)
+
+    open suspend fun getSubjectWithResources(subjectId: Int): SubjectWithResources? =
+        resourceDao.getSubjectWithResources(subjectId)
+
+    open suspend fun getResourceById(resourceId: Int): Resource? =
+        resourceDao.getResourceById(resourceId)
 
     open suspend fun deleteResource(resource: Resource) =
         resourceDao.deleteResource(resource)

@@ -15,8 +15,13 @@ interface ResourceDao {
     @Transaction
     @Query("SELECT * FROM subjects WHERE id = :subjectId")
     suspend fun getSubjectWithResources(
-        subjectId: Int
+        subjectId: Int,
     ): SubjectWithResources?
+
+    @Query("SELECT * FROM resources WHERE id = :resourceId")
+    suspend fun getResourceById(
+        resourceId: Int,
+    ): Resource?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertResource(resource: Resource)
@@ -28,7 +33,9 @@ interface ResourceDao {
     suspend fun deleteResource(resource: Resource)
 
     @Query("SELECT * FROM resources WHERE subjectId = :subjectId")
-    suspend fun getResourcesBySubject(subjectId: Int): List<Resource>
+    suspend fun getResourcesBySubject(
+        subjectId: Int,
+    ): List<Resource>
 
     @Query(
         "SELECT * FROM resources " +
@@ -36,6 +43,6 @@ interface ResourceDao {
     )
     suspend fun getResourcesByCategory(
         subjectId: Int,
-        category: String
+        category: String,
     ): List<Resource>
 }

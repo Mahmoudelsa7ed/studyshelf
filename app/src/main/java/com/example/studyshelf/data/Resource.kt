@@ -13,7 +13,7 @@ import androidx.room.PrimaryKey
             entity = Subject::class,
             parentColumns = ["id"],
             childColumns = ["subjectId"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE,
         )
     ],
     indices = [Index(value = ["subjectId"])]
