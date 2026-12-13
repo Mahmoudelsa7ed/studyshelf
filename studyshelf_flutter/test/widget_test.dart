@@ -1,18 +1,14 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:studyshelf_flutter/main.dart';
-
 void main() {
-  testWidgets('StudyShelfApp renders title and sample items', (WidgetTester tester) async {
+  testWidgets('HomeScreen adds a new study item', (WidgetTester tester) async {
     await tester.pumpWidget(const StudyShelfApp());
-
     expect(find.text('StudyShelf'), findsOneWidget);
-    expect(find.text('Lab 07 - Gemini Agentic Control'), findsOneWidget);
-  });
-}
+  }
+      await tester.enterText(find.byType(TextField).at(0), 'AI');
+  await tester.enterText(find.byType(TextField).at(1), 'Lecture 05 Notes');
+  await tester.tap(find.text('Add'));
+  await tester.pump();
+  expect(find.text('Lecture 05 Notes'), findsOneWidget);
+});
