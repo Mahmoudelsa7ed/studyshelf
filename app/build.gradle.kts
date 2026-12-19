@@ -67,13 +67,11 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
     implementation(libs.kotlinx.coroutines.android)
-    // Agentic Support
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation(libs.okhttp)
 
-    // Unit Testing
-    testImplementation("org.mockito:mockito-core:5.23.0")
-    testImplementation("net.bytebuddy:byte-buddy:1.18.12")
-    testImplementation("net.bytebuddy:byte-buddy-agent:1.18.12")
-    testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
-    testImplementation("org.hamcrest:hamcrest:2.2")
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.byte.buddy)
+    testImplementation(libs.byte.buddy.agent)
+    testImplementation(libs.mockito.kotlin)
+    testImplementation(libs.hamcrest)
 }
