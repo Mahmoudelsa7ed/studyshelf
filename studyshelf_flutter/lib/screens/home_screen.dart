@@ -11,7 +11,7 @@ final TextEditingController _subjectController = TextEditingController();
 final TextEditingController _titleController = TextEditingController();
 final List<StudyItem> _items = List.of(StudyItem.sampleItems());
 StudyCategory _selectedNewCategory = StudyCategory.lectures;
-StudyCategory? _activeFilter; // null means All
+StudyCategory? _activeFilter;
 @override
 void dispose() {
 _subjectController.dispose();
@@ -139,7 +139,7 @@ label: const Text('Add'),
 ),
 ),
 const SizedBox(height: 10),
-// Category Filter Chips
+
 SingleChildScrollView(
 scrollDirection: Axis.horizontal,
 child: Row(
@@ -164,7 +164,7 @@ child: ChoiceChip(
 ),
 ),
   const SizedBox(height: 10),
-  // Items List
+
   Expanded(
     child: visibleItems.isEmpty
         ? const Center(child: Text('No study items in this category.'))
