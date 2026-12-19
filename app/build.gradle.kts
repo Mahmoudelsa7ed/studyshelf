@@ -10,7 +10,7 @@ val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) load(f.inputStream())
 }
-val geminiApiKey = localProps.getProperty("GEMINI_API_KEY", "")
+val geminiApiKey: String = localProps.getProperty("GEMINI_API_KEY", "")
 android {
     namespace = "com.example.studyshelf"
     compileSdk {
@@ -71,8 +71,9 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // Unit Testing
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.mockito:mockito-core:5.14.2")
+    testImplementation("org.mockito:mockito-core:5.23.0")
+    testImplementation("net.bytebuddy:byte-buddy:1.18.12")
+    testImplementation("net.bytebuddy:byte-buddy-agent:1.18.12")
     testImplementation("org.mockito.kotlin:mockito-kotlin:5.4.0")
     testImplementation("org.hamcrest:hamcrest:2.2")
 }
